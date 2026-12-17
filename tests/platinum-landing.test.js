@@ -81,6 +81,17 @@ describe("applyLandingView", () => {
     expect(quota.textContent).toBe("2026年白金方案限額 300 位，額滿就停止銷售");
     expect(note.style.display).toBe("none");
   });
+  it("open：頁內錨點（#buy）保留，不改成結帳頁", () => {
+    const cta = el("A", { href: "#buy", "data-od-cta": "header" });
+    applyLandingView(fakeDoc({ "[data-od-cta]": [cta] }), landingView("open"), opts);
+    expect(cta.attrs.href).toBe("#buy");
+    expect(cta.attrs["data-od-cta-mode"]).toBe("scroll");
+  });
+  it("sold_out：錨點按鈕也換成打開 App", () => {
+    const cta = el("A", { href: "#buy", "data-od-cta": "header" });
+    applyLandingView(fakeDoc({ "[data-od-cta]": [cta] }), landingView("sold_out"), opts);
+    expect(cta.attrs.href).toBe("https://ol/p");
+  });
   it("sold_out：按鈕換字（有 label 子元素就換子元素）、連 OneLink、說明顯示", () => {
     const label = el("DIV");
     const cta = el("A", { href: "/x", target: "_blank", "data-od-cta": "buy" }, label);

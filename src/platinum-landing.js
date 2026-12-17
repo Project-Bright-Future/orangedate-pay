@@ -88,8 +88,12 @@ export function applyLandingView(doc, view, { checkoutPath, search, onelink }) {
       if (el.tagName === "A") { el.setAttribute("href", onelink); el.removeAttribute("target"); }
       el.setAttribute("data-od-cta-mode", "app");
     } else {
-      if (el.tagName === "A") el.setAttribute("href", checkoutHref(checkoutPath, search));
-      el.setAttribute("data-od-cta-mode", "checkout");
+      // 設計稿裡 Header、權益區的按鈕是捲到 #buy；頁內錨點保留，只改連到結帳頁的
+      // （單獨一個 "#" 是 Webflow 預設佔位，照樣換成結帳頁）
+      const href = el.getAttribute("href") || "";
+      const anchor = href.length > 1 && href.startsWith("#");
+      if (el.tagName === "A" && !anchor) el.setAttribute("href", checkoutHref(checkoutPath, search));
+      el.setAttribute("data-od-cta-mode", anchor ? "scroll" : "checkout");
     }
   });
   doc.querySelectorAll("[data-od-quota]").forEach((el) => {

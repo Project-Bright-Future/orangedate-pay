@@ -1,0 +1,236 @@
+<!-- 官網白金導購頁 /platinum 的 Webflow Embed 內容（設計稿 v8.2 Main／MainMobile／MainMobile2 逐字轉出）。
+     放法：Webflow 空白頁 → 一個 Embed 元素貼本檔全文；頁面 body code 依序放 window.OD_PLATINUM 設定與 platinum-landing.js（見該檔檔頭）。
+     樣式全部限定在 .odl 底下，不影響站上其他元素。文案改動要同步改設計稿與本檔。 -->
+<style>
+.odl{font-family:Montserrat,'Noto Sans TC','Microsoft JhengHei',sans-serif;color:#1A1B1F;font-size:18px;line-height:1.75;background:#FFFFFF;width:100%}
+.odl *{box-sizing:border-box;min-width:0}
+.odl img{max-width:100%}
+.odl a{color:#A85F00}.odl a:hover{color:#7A4500}
+.odl p,.odl h1,.odl h2,.odl h3{letter-spacing:normal}
+.odl .wrap{max-width:1140px;margin:0 auto;padding:0 max(24px,4vw)}
+.odl .sec{padding:clamp(56px,7vw,96px) 0}
+.odl .h2{margin:0 0 12px;font-size:clamp(28px,3.6vw,42px);line-height:1.3;font-weight:400}
+.odl .h2 b{color:#C77400;font-weight:700}
+.odl .lead{margin:0 0 40px;color:#45474D;max-width:720px;font-size:18px}
+.odl .btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 36px;border-radius:999px;background:#C77400;color:#FFFFFF;font-size:20px;font-weight:700;text-decoration:none;text-align:center;line-height:1.3}
+.odl .btn:hover{background:#A85F00;color:#FFFFFF}
+.odl .card{background:#FFFFFF;border:1px solid #E8E3DC;border-radius:18px;padding:28px}
+.odl .circ{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#E78A00;flex:none}
+.odl .num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#E78A00;color:#FFFFFF;font:700 22px Montserrat,sans-serif}
+.odl .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px}
+.odl details{border-bottom:1px solid #E8E3DC;padding:22px 0}
+.odl summary{cursor:pointer;font-size:20px;font-weight:700;line-height:1.5}
+.odl .t{width:100%;min-width:600px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:18px;line-height:1.6}
+.odl .t th,.odl .t td{padding:18px 16px;text-align:left;vertical-align:top;border-bottom:1px solid #E8E3DC}
+.odl .t thead th{background:#1A1B1F;color:#FFFFFF;border-bottom:none}
+.odl .t tbody tr:last-child th,.odl .t tbody tr:last-child td{border-bottom:none}
+.odl .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:center}
+.odl .about{border-left:1px solid #E8E3DC;padding-left:56px}
+.odl .ck{flex:none}
+.odl .sticky{display:none}
+@media(max-width:760px){
+.odl .about{border-left:none;padding-left:0;border-top:1px solid #E8E3DC;padding-top:28px}
+.odl .hero{grid-template-columns:minmax(0,1fr);gap:28px}
+.odl .card{padding:22px}
+.odl .t{min-width:0;font-size:15px;line-height:1.55}
+.odl .t th,.odl .t td{padding:12px 10px}
+.odl .sticky{display:flex;position:sticky;bottom:0;z-index:5;background:#FFFFFF;border-top:1px solid #E8E3DC;padding:12px 16px;align-items:center;gap:12px;box-shadow:0 -6px 18px rgba(26,27,31,.08)}
+}
+</style>
+<div class="odl">
+
+<header style="background:#FFFFFF;border-bottom:1px solid #E8E3DC">
+<div class="wrap" style="display:flex;justify-content:space-between;align-items:center;min-height:76px;gap:12px">
+<a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#1A1B1F">
+<img src="https://cdn.prod.website-files.com/65ba81499226a3340d45c1ec/6783834b56e20d8d7d3691a4_APP%20Logo%E6%96%B9%E5%BD%A2.png" alt="橘時相遇" style="width:44px;height:44px;border-radius:11px">
+<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-size:17px;font-weight:700;letter-spacing:0.18em">橘時相遇</span><span style="font-size:13px;font-weight:700">Orange Date</span></span>
+</a>
+<a href="#buy" data-od-cta="header" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#C77400;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none">看看白金方案</a>
+</div>
+</header>
+
+<section style="padding:clamp(28px,5vw,72px) 0 clamp(48px,6vw,88px)">
+<div class="wrap">
+<div class="hero">
+<div style="display:flex;flex-direction:column;gap:22px">
+<p style="margin:0;font-size:18px;font-weight:700;color:#A85F00">橘時相遇 白金方案</p>
+<h1 style="margin:0;font-size:clamp(38px,5.2vw,64px);line-height:1.2;font-weight:400">誰能看見你<br><b style="color:#C77400;font-weight:700">由你決定</b></h1>
+<p style="margin:0;font-size:20px;color:#45474D">開啟隱身，只有你按過喜歡的人看得到你。每一位會員都通過真人認證，看對眼可以直接邀約見面，想先聊聊也可以。</p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px">
+<a class="btn" href="/platinum/checkout" data-od-cta="hero">開始我的一個月</a>
+<a href="#how" style="font-size:18px;font-weight:500;min-height:44px;display:inline-flex;align-items:center">先看看怎麼運作</a>
+</div>
+<p style="margin:0;font-size:16px;color:#5C5E64">新台幣 2,390 元／一個月<br>官網購買不會自動續訂<br><span data-od-quota style="color:#A85F00;font-weight:700">2026年白金方案限額 300 位，額滿就停止銷售</span></p>
+</div>
+<aside class="about" aria-label="關於橘時相遇"><p style="margin:0 0 10px;font-size:16px;font-weight:700;color:#A85F00">關於橘時相遇</p><h2 style="margin:0 0 14px;font-size:clamp(22px,2.2vw,28px);line-height:1.45;font-weight:700">願意重新開始的人，<br>值得一個安心的起點</h2><p style="margin:0;font-size:17px;line-height:1.8;color:#45474D">橘時相遇（Orange Date）是專為 35 歲以上單身者打造的交友 App。無論你是長期單身、離婚，還是喪偶，每一位會員都通過真人認證，可以在這裡安心認識新的人。</p><div style="display:flex;margin-top:24px;padding-top:22px;border-top:1px solid #E8E3DC"><div style="flex:1 1 0;padding-right:20px"><div style="font-size:32px;line-height:1.3;font-weight:700;white-space:nowrap">破萬人</div><div style="font-size:16px;line-height:1.6;color:#45474D">註冊使用</div></div><div style="flex:1.4 1 0;padding-left:24px;border-left:1px solid #E8E3DC"><div style="font-size:32px;line-height:1.3;font-weight:700;white-space:nowrap">超過 70 位</div><div style="font-size:16px;line-height:1.6;color:#45474D">會員順利找到伴侶</div></div></div></aside>
+</div>
+</div>
+</section>
+
+<section class="sec" style="background:#F6F5F3">
+<div class="wrap">
+<h2 class="h2">想再認識一個人，<b>也想保有自己的隱私</b></h2>
+<p class="lead">你知道自己要什麼，也有幾件放在心裡的顧慮</p>
+<div class="grid3">
+<div class="card"><h3 style="margin:0 0 10px;font-size:22px;line-height:1.45;font-weight:700">怕被認識的人滑到</h3><p style="margin:0;color:#45474D">同事、鄰居、親戚，甚至前任。你想保有隱私，不想成為大家的話題</p></div>
+<div class="card"><h3 style="margin:0 0 10px;font-size:22px;line-height:1.45;font-weight:700">想遇到一樣認真的人</h3><p style="margin:0;color:#45474D">你的時間很寶貴，想留給一樣真心、也願意見面的人</p></div>
+<div class="card"><h3 style="margin:0 0 10px;font-size:22px;line-height:1.45;font-weight:700">婚友社，一開始就要上萬元</h3><p style="margin:0;color:#45474D">一對一排約的方案，常見要先付五萬多元，見誰、什麼時候見，多半由紅娘安排</p></div>
+</div>
+</div>
+</section>
+
+<section id="how" class="sec">
+<div class="wrap">
+<h2 class="h2">隱身模式，<b>主動權在你手上</b></h2>
+<p class="lead">擁有白金會員，隱身會自動開啟。接下來，誰能看到你，由你決定</p>
+<div class="grid3">
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="num">1</span><h3 style="margin:0;font-size:22px;line-height:1.45;font-weight:700">隱身自動開啟</h3><p style="margin:0;color:#45474D">推薦和探索都不會出現你，陌生人看不到你的照片和資料</p></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="num">2</span><h3 style="margin:0;font-size:22px;line-height:1.45;font-weight:700">你先按喜歡</h3><p style="margin:0;color:#45474D">看到心動的人，按下喜歡，或送他一朵橘花</p></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="num">3</span><h3 style="margin:0;font-size:22px;line-height:1.45;font-weight:700">只有他看得到你</h3><p style="margin:0;color:#45474D">你按過喜歡的人，才會在推薦和「喜歡我」看到你</p></div>
+</div>
+<div style="margin-top:28px;padding:24px 26px;border-radius:18px;background:#FFF4E5;display:flex;gap:16px;align-items:flex-start">
+<span class="circ" style="width:44px;height:44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v5"></path><path d="M12 16.5v.5"></path></svg></span>
+<p style="margin:0;font-size:19px"><b>提醒你：你要先按喜歡，對方才看得到你。</b>隱身時，陌生人不會主動找上你，所以看到喜歡的人，就大方按下去，緣分從這裡開始。</p>
+</div>
+</div>
+</section>
+
+<section class="sec" style="background:#F6F5F3">
+<div class="wrap">
+<h2 class="h2" style="text-align:center">白金方案，<b>享有的權益</b></h2>
+<p class="lead" style="margin-left:auto;margin-right:auto;text-align:center">App 裡付費會員能用的功能都包含在內，像是看誰喜歡你、找回不小心跳過的人，再加上...</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:48px 32px">
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 8px 0"><span class="circ" style="width:88px;height:88px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9"></path><path d="M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></span><h3 style="margin:4px 0 0;font-size:23px;line-height:1.4;font-weight:700">隱身模式</h3><p style="margin:0;color:#45474D;max-width:320px">只有你按過喜歡的人看得到你，其他人都看不到</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 8px 0"><span class="circ" style="width:88px;height:88px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2"></path><path d="M14 10h4"></path><path d="M14 13h3"></path></svg></span><h3 style="margin:4px 0 0;font-size:23px;line-height:1.4;font-weight:700">看得到身分證驗證結果</h3><p style="margin:0;color:#45474D;max-width:320px">每位會員都通過真人認證；上傳身分證並通過的人，個人檔案上會有標示</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 8px 0"><span class="circ" style="width:88px;height:88px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M3 10h18"></path><path d="M9 15l2 2 4-4"></path></svg></span><h3 style="margin:4px 0 0;font-size:23px;line-height:1.4;font-weight:700">直接邀約見面</h3><p style="margin:0;color:#45474D;max-width:320px">看對眼，就送出見面邀約。白金會員送邀約、設定約會，都不用點數</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 8px 0"><span class="circ" style="width:88px;height:88px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path><path d="M8.5 12.5l2 2 4-4"></path></svg></span><h3 style="margin:4px 0 0;font-size:23px;line-height:1.4;font-weight:700">想先聊聊也可以</h3><p style="margin:0;color:#45474D;max-width:320px">傳訊息開始聊天，看得到已讀和已讀時間，不用一直猜</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 8px 0"><span class="circ" style="width:88px;height:88px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"></path></svg></span><h3 style="margin:4px 0 0;font-size:23px;line-height:1.4;font-weight:700">對方的活躍度報告</h3><p style="margin:0;color:#45474D;max-width:320px">配對後會不會聊、會不會主動開話題、72 小時內有沒有上線、平均多久回覆，先看再決定</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 8px 0"><span class="circ" style="width:88px;height:88px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="2.5"></circle><path d="M12 5.5c0-2 2.5-3 3.5-1.5s-1 3.5-1 3.5"></path><path d="M12 5.5c0-2-2.5-3-3.5-1.5s1 3.5 1 3.5"></path><path d="M14.5 8c2 0 3 2.5 1.5 3.5s-3.5-1-3.5-1"></path><path d="M9.5 8c-2 0-3 2.5-1.5 3.5s3.5-1 3.5-1"></path><path d="M12 10.5V21"></path><path d="M12 17c2-2 4-2 5-1"></path></svg></span><h3 style="margin:4px 0 0;font-size:23px;line-height:1.4;font-weight:700">每月 10 朵橘花</h3><p style="margin:0;color:#45474D;max-width:320px">你送的橘花，會排在對方「喜歡我」的最上面，讓他第一眼就看到你</p></div>
+</div>
+<div style="margin-top:48px;text-align:center"><a class="btn" href="#buy" data-od-cta="benefits">開始我的一個月</a></div>
+</div>
+</section>
+
+<section class="sec" style="background:#F6F5F3">
+<div class="wrap">
+<h2 class="h2">和一對一排約的<b>婚友社比一比</b></h2>
+<div style="overflow-x:auto;background:#FFFFFF;border-radius:20px;border:1px solid #E8E3DC">
+<table class="t">
+<thead><tr><th scope="col" style="width:22%">　</th><th scope="col" style="width:39%">一對一排約的婚友社</th><th scope="col" style="width:39%;color:#FFD9A3">橘時相遇白金會員</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align:left">一開始要付</th><td>一次付整年，年費動輒 5 萬起跳</td><td style="font-weight:700;background:#FFF4E5">先試試一個月，只要新台幣 2,390 元</td></tr>
+<tr><th scope="row" style="text-align:left">可瀏覽人數</th><td>一年約35人；大部分婚友社限定年齡上限，根本無法加入</td><td style="font-weight:700;background:#FFF4E5">第一個月雙北保證每週 35 人；前 5 天每天推薦 15 位，之後每天 5 位</td></tr>
+<tr><th scope="row" style="text-align:left">由誰決定見面</th><td>多半由約會顧問依條件安排</td><td style="font-weight:700;background:#FFF4E5">你主動發出邀請，對方同意後見面</td></tr>
+<tr><th scope="row" style="text-align:left">對方是不是真人</th><td>由婚友社審核資料</td><td style="font-weight:700;background:#FFF4E5">每位都通過真人認證，並標註身分證驗證結果</td></tr>
+<tr><th scope="row" style="text-align:left">你的隱私</th><td>婚友社可能會把你的資料給陌生的會員看</td><td style="font-weight:700;background:#FFF4E5">開啟隱身，只有你按過喜歡的人看得到你</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<h2 class="h2">他們在這裡，<b>重新遇見</b></h2>
+<p class="lead">每則心得都來自真實會員，並經本人同意刊登</p>
+<div class="grid3">
+<figure class="card" style="margin:0;display:flex;flex-direction:column;gap:14px"><span style="align-self:flex-start;font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:#EFEDEA;color:#45474D">婚友社之外的選擇</span><p style="margin:0;font-size:20px;font-weight:700;line-height:1.5">見了 7 個人沒結果，在這裡遇見她</p><blockquote style="margin:0;padding:2px 0 2px 18px;border-left:4px solid #E78A00;font-size:18px;line-height:1.75;color:#45474D;flex:1">離婚 20 年，我也去過婚友社，花了 9 萬、見了 7 個人，都沒有適合的。女兒鼓勵我試試橘時相遇，3 個月就認識了現在的女朋友。下班和假日，我們常一起唱歌、吃東西、逛街，生活變得很有意思。</blockquote><figcaption style="font-size:16px;color:#5C5E64">J 先生・62 歲・和 J 小姐交往一年</figcaption></figure>
+<figure class="card" style="margin:0;display:flex;flex-direction:column;gap:14px"><span style="align-self:flex-start;font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:#EFEDEA;color:#45474D">生活有了重心</span><p style="margin:0;font-size:20px;font-weight:700;line-height:1.5">想唱歌、想出遊，現在都有人陪</p><blockquote style="margin:0;padding:2px 0 2px 18px;border-left:4px solid #E78A00;font-size:18px;line-height:1.75;color:#45474D;flex:1">離婚 3 年，朋友介紹過幾次都沒有結果。鼓起勇氣用橘時相遇，第三週就遇到 J 先生。他包容我、喜歡我，也陪我嘗試我喜歡的事。我們每週見面三、四次，兩個人一起生活，比一個人好太多了！</blockquote><figcaption style="font-size:16px;color:#5C5E64">J 小姐・50 歲・和 J 先生交往一年</figcaption></figure>
+<figure class="card" style="margin:0;display:flex;flex-direction:column;gap:14px"><span style="align-self:flex-start;font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:#EFEDEA;color:#45474D">隱私與安心</span><p style="margin:0;font-size:20px;font-weight:700;line-height:1.5">用了一個月，就遇到對的人</p><blockquote style="margin:0;padding:2px 0 2px 18px;border-left:4px solid #E78A00;font-size:18px;line-height:1.75;color:#45474D;flex:1">原本覺得這個年紀要遇到合適的伴很難。用橘時相遇大約一個月，就認識了現在的他，我們已經在一起一年多。隱私的保護讓我很安心，人臉和身分證驗證，也讓我確定對方是真實的人。</blockquote><figcaption style="font-size:16px;color:#5C5E64">蔡小姐・53 歲・交往一年多</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section id="buy" class="sec" style="background:#E78A00">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:40px;align-items:center">
+<div>
+<h2 style="margin:0 0 16px;font-size:clamp(30px,3.8vw,44px);line-height:1.3;font-weight:700;color:#1A1B1F">婚友社年費動輒 5 萬，<br>白金會員先試一個月</h2>
+<p style="margin:0;font-size:19px;color:#1A1B1F">婚友社一對一排約，常見一次付整年，年費動輒新台幣 5 萬元起跳。白金方案一個月新台幣 2,390 元，雙北新會員第一個月保證每天都有新的推薦，邀約見面不用另付平台費。不綁約，到期不會自動扣款。</p>
+<p style="margin:22px 0 0;font-size:clamp(20px,2.2vw,24px);line-height:1.6;font-weight:700;color:#1A1B1F">你欣賞的人，也有別人欣賞。<br>早一點上線，就多一點機會遇見</p>
+</div>
+<div>
+<p data-od-closed-note style="display:none;margin:0 0 16px;padding:14px 18px;border-radius:16px;background:#FFFFFF;font-size:17px;line-height:1.7;font-weight:700;color:#1A1B1F"></p>
+<div style="background:#FFFFFF;border-radius:24px;padding:clamp(24px,3vw,40px);box-shadow:0 14px 40px rgba(26,27,31,.16)">
+<p style="margin:0;font-size:18px;font-weight:700;color:#A85F00">白金方案・一個月</p>
+<p style="margin:6px 0 0;font:700 clamp(32px,3.6vw,44px)/1.2 Montserrat,'Noto Sans TC',sans-serif;white-space:nowrap">新台幣 2,390 元</p>
+<p data-od-quota style="margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#FFF4E5;font-size:16px;line-height:1.6;font-weight:700;color:#7A4500">2026年白金方案限額 300 位，額滿就停止銷售</p>
+<ul style="margin:22px 0 26px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:18px">
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>隱身模式，只有你按過喜歡的人看得到你</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>看得到真人認證和身分證驗證</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>邀約見面、設定約會不用點數</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>傳訊息聊天，看得到已讀時間</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>對方的活躍度報告</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>每月 10 朵橘花</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>看得到誰喜歡你</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C77400" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>不小心跳過的人，可以找回來</span></li>
+</ul>
+<a class="btn" href="/platinum/checkout" data-od-cta="buy" style="width:100%">開始我的一個月</a>
+<p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#5C5E64;text-align:center">官網購買一次一個月，不會自動續訂<br>付款由 91APP 處理，並開立電子發票</p>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding:clamp(48px,6vw,80px) 0 0">
+<div class="wrap">
+<div style="border:2px solid #E78A00;border-radius:24px;padding:clamp(24px,3.4vw,40px);display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+<span class="circ" style="width:76px;height:76px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg></span>
+<div style="flex:1 1 380px">
+<h2 style="margin:0 0 8px;font-size:clamp(24px,2.8vw,32px);line-height:1.4;font-weight:700">付款 7 天內，任何原因都能全額退費</h2>
+<p style="margin:0;color:#45474D">填寫退費申請表，留下手機號碼和退費原因就可以。每支手機號碼限退一次；退費後白金和隱身會立即關閉，已送出的橘花和邀約不會收回。</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<h2 class="h2">三步<b>開始</b></h2>
+<p class="lead">簡單上手，5分鐘內開啟你的交友旅程！</p>
+<div class="grid3">
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="num">1</span><h3 style="margin:0;font-size:22px;line-height:1.45;font-weight:700">留下手機號碼並驗證</h3><p style="margin:0;color:#45474D">這支手機號碼，就是你登入 App 的帳號</p></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="num">2</span><h3 style="margin:0;font-size:22px;line-height:1.45;font-weight:700">完成付款</h3><p style="margin:0;color:#45474D">付款完成，白金就會加到這個帳號</p></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="num">3</span><h3 style="margin:0;font-size:22px;line-height:1.45;font-weight:700">下載 App，完成真人認證</h3><p style="margin:0;color:#45474D">用同一支手機號碼登入，白金和隱身已經開啟。要正常使用，一定要通過真人認證，這是平台為了每個人的安全所做的要求</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec" style="background:#F6F5F3">
+<div class="wrap" style="max-width:900px">
+<h2 class="h2" style="margin-bottom:16px">你可能<b>想問</b></h2>
+<details open><summary>開啟隱身後，誰看得到我？</summary><p style="margin:12px 0 0;color:#45474D">只有你按過喜歡或送過橘花的人，會在推薦和「喜歡我」看到你，探索區不會出現你。你要先按喜歡，對方才看得到你。</p></details>
+<details><summary>幾歲可以使用？</summary><p style="margin:12px 0 0;color:#45474D">橘時相遇是給 35 歲以上單身者的交友 App。未滿 35 歲沒辦法註冊，也就用不到白金方案，請先不要購買。</p></details>
+<details><summary>為什麼一定要做真人認證？</summary><p style="margin:12px 0 0;color:#45474D">為了讓每個人遇到的都是真人。要正常使用橘時相遇，一定要通過真人認證，這是平台的要求。照著 App 的指示做就可以，遇到問題，LINE 客服會陪你完成。</p></details>
+<details><summary>買了白金方案，一定能配對成功嗎？</summary><p style="margin:12px 0 0;color:#45474D">橘時相遇不保證配對、聊天或見面，交友要看雙方的意願。我們能做到的，是每一位會員都通過真人認證，並且在第一個月為雙北的白金會員每週推薦 35 位對象，讓你有足夠的機會遇見合適的人。</p></details>
+<details><summary>會自動續訂嗎？</summary><p style="margin:12px 0 0;color:#45474D">不會。官網購買一次就是一個月，到期不會自動扣款，隱身也會跟著關閉。想繼續使用，可以在 App 裡續訂。</p></details>
+<details><summary>我已經在 App 裡買了方案，還可以買嗎？</summary><p style="margin:12px 0 0;color:#45474D">可以。用你註冊時的手機號碼購買，白金從付款這天開始；你原本的方案還沒用完的天數，會接在白金結束之後。原本在 App Store 或 Google Play 的自動續訂，要由你自己關閉，付款前我們也會提醒你。如果你在 App 裡已經是白金會員，就不用再買了。</p></details>
+<details><summary>我的手機號碼會被別人看到嗎？</summary><p style="margin:12px 0 0;color:#45474D">不會。手機號碼只用來登入和驗證，不會出現在你的個人檔案上。</p></details>
+<details><summary>怎麼申請退費？</summary><p style="margin:12px 0 0;color:#45474D">付款後 7 天內，填寫<a href="/platinum/refund-request" data-od-refund-form-link>退費申請表</a>，留下手機號碼和退費原因，任何原因都可以退。我們受理後，會在 10 個工作天內退回原付款方式。每支手機號碼限退一次，退費後白金和隱身會立即關閉。</p></details>
+<details><summary>我不太會用 App 怎麼辦？</summary><p style="margin:12px 0 0;color:#45474D">加入 LINE 官方帳號 @orangedate，從登入、真人認證到第一次按喜歡，我們都可以一步一步陪你。</p></details>
+</div>
+</section>
+
+<section class="sec" style="background:#1A1B1F;text-align:center">
+<div class="wrap" style="max-width:780px">
+<h2 style="margin:0 0 16px;font-size:clamp(30px,3.8vw,46px);line-height:1.3;font-weight:400;color:#FFFFFF">慢慢看，<b style="color:#FFB547;font-weight:700">慢慢選</b></h2>
+<p style="margin:0 0 32px;color:#E4E1DC">你值得被好好看見，也值得自己決定被誰看見。準備好了，我們就在這裡。</p>
+<div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+<a class="btn" href="/platinum/checkout" data-od-cta="closing" style="background:#E78A00;color:#1A1B1F">開始我的一個月</a>
+<a href="https://line.me/R/ti/p/@orangedate" style="font-size:18px;color:#FFD9A3;min-height:44px;display:inline-flex;align-items:center">有問題，先到 LINE 問我們</a>
+</div>
+</div>
+</section>
+
+<footer style="background:#EBEBEB;color:#45474D;padding:36px 0 40px;font-size:15px;line-height:1.7">
+<div class="wrap" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:8px 22px"><a href="/support/terms-of-use">使用條款</a><a href="/support/privacy-policy">隱私權政策</a><a href="/platinum/refund">退費說明</a><a href="https://line.me/R/ti/p/@orangedate">LINE @orangedate</a><a href="mailto:contact@orangedate.com">contact@orangedate.com</a></div>
+<p style="margin:0">數位服務在付款後開始提供。經你事先同意，不適用通訊交易七日解除權；付款 7 天內可申請全額退費，詳見退費說明。</p>
+<p style="margin:0">橘時相遇提供認識彼此的機會，不保證配對、聊天或見面，交友要看雙方的意願。</p>
+<p style="margin:0">橘齡未來股份有限公司｜統一編號 93484326</p>
+<p style="margin:0">Orange Era Future © 2026</p>
+</div>
+</footer>
+
+<div class="sticky"><div style="display:flex;flex-direction:column;line-height:1.3;flex:none"><span style="font-size:19px;font-weight:700;white-space:nowrap">新台幣 2,390 元</span><span style="font-size:14px;color:#5C5E64">一個月，不自動續訂</span></div><a class="btn" href="/platinum/checkout" data-od-cta="sticky" style="flex:1;min-height:54px;padding:0 16px;font-size:18px">開始我的一個月</a></div>
+
+</div>
