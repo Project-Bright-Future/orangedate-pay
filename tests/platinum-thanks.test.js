@@ -79,6 +79,11 @@ describe("點數加購", () => {
     expect(h).toContain("App 內 1,200 元");
     expect(h).toContain("加購 800 點，新台幣 960 元");
     expect(h).toContain("先不用，看下一步");
+    expect(h).not.toContain("只有付款完成後這段時間");
+    expect(h).toContain("橘子點數可以用在");
+    expect(h).toContain("<li>探索區看到心動的人，送愛心主動認識（每顆 150 點）</li>");
+    expect(h).toContain("<li>聊天室過期了還想再聊，重新開啟（每次 49 點）</li>");
+    expect(h).toContain("<li>見面邀約要改時間或取消的時候</li>");
   });
   it("points-orders 分流", () => {
     expect(pointsOrderRoute({ httpStatus: 200, body: { status: "paid", merchant_order_id: "PT-1", amount: 960, points: 800 } }))

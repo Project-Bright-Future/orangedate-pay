@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   COPY, otpCreateRoute, otpVerifyRoute, screenFor, screenAfterVerify, ackFor, remainingDays, stateView,
   confirmView, termsRoute, buildOrderPayload, orderRoute, stateChangedRoute, canSendOtp, canPay,
+  saleStateFrom, saleClosedReason,
   saveVerify, loadVerify, VERIFY_KEY, renderK1, renderK2, renderStateScreen, renderK3, resendText, CANCEL_HELP_URL,
 } from "../src/platinum-checkout.js";
 
@@ -180,7 +181,9 @@ describe("條款／建單", () => {
     expect(r("checkout_token_invalid", {}, 401).action).toBe("back_k1");
     expect(r("platinum_store_active", {}, 409)).toEqual({ action: "screen", screen: "k5" });
     expect(r("phone_unavailable", {}, 403)).toEqual({ action: "screen", screen: "k7" });
-    expect(r("sale_closed")).toEqual({ action: "screen", screen: "ended" });
+    expect(r("sale_closed")).toEqual({ action: "screen", screen: "ended", reason: "ended" });
+    expect(r("sale_closed", { reason: "not_started" })).toEqual({ action: "screen", screen: "ended", reason: "not_started" });
+    expect(r("sale_closed", { reason: "sold_out" })).toEqual({ action: "screen", screen: "sold_out", reason: "sold_out" });
     expect(r("order_pending", { order_token: "P1" }, 409)).toEqual({ action: "pending", orderToken: "P1" });
     expect(r("order_pending", {}, 409).action).toBe("error");
     expect(r("payment_declined")).toEqual({ action: "declined" });
@@ -237,7 +240,7 @@ describe("render", () => {
     expect(h).toContain("這支號碼就是你登入 App 的帳號。我們會傳一組驗證碼給你。");
     expect(h).toContain('href="https://t/tos"');
     expect(h).toContain('href="/platinum/refund"');
-    expect(h).toContain("橘時相遇限 35 歲以上的單身者使用，未滿 35 歲無法註冊。");
+    expect(h).toContain("橘時相遇限 35 歲以上的單身者使用，未滿 35 歲無法註冊。我們不保證配對、聊天或見面，交友要看雙方的意願。");
     expect(h).toContain("這支號碼如果曾經刪除帳號，或已經在 App 裡買了方案，我們會在付款前先告訴你。");
     expect(h).toContain("不適用七日解除權");
   });
@@ -250,5 +253,37 @@ describe("render", () => {
     const h = renderStateScreen({ title: "<b>", lines: ["x"], buttons: [{ id: "a", text: "<i>", primary: true }] });
     expect(h).toContain("&lt;b&gt;");
     expect(h).not.toContain("<i>");
+  });
+});
+
+describe("v1.3 額滿（1-4）", () => {
+  it("otp/verify 的 sale_state：有就用；舊後端只有 sale_open 時推回", () => {
+    expect(saleStateFrom({ sale_state: "sold_out", sale_open: false })).toBe("sold_out");
+    expect(saleStateFrom({ sale_open: false })).toBe("ended");
+    expect(saleStateFrom({ sale_open: true })).toBe("open");
+    expect(saleStateFrom({ sale_state: "???", sale_open: true })).toBe("open");
+    const r = otpVerifyRoute({ httpStatus: 200, body: { checkout_token: "CT", user_state: "new", sale_open: false, sale_state: "sold_out" } });
+    expect(r.verify).toMatchObject({ saleOpen: false, saleState: "sold_out" });
+  });
+  it("sold_out → 額滿畫面；K5／K6b／K7 優先", () => {
+    expect(screenAfterVerify({ userState: "new", saleOpen: false, saleState: "sold_out" })).toBe("sold_out");
+    expect(screenAfterVerify({ userState: "premium", membership: { source: "store_ios" }, saleOpen: false, saleState: "sold_out" })).toBe("sold_out");
+    expect(screenAfterVerify({ userState: "platinum_store", saleOpen: false, saleState: "sold_out" })).toBe("k5");
+    expect(screenAfterVerify({ userState: "deleted_unreleased", saleOpen: false, saleState: "sold_out" })).toBe("k6b");
+    expect(screenAfterVerify({ userState: "banned", saleOpen: false, saleState: "sold_out" })).toBe("k7");
+    expect(screenAfterVerify({ userState: "new", saleOpen: false, saleState: "not_started" })).toBe("ended");
+  });
+  it("額滿畫面文案（逐字）", () => {
+    const v = stateView({}, "sold_out");
+    expect(v.title).toBe("300 個名額已經額滿");
+    expect(v.lines).toEqual(["2026年白金方案限額 300 位，名額已經滿了，謝謝你的支持。想了解白金，可以在 App 的會員方案查看。"]);
+    expect(v.buttons.map((b) => b.text)).toEqual(["打開 App", "回到白金方案介紹"]);
+  });
+  it("platinum_sale_closed_viewed 的 reason", () => {
+    expect(saleClosedReason("sold_out", "open")).toBe("sold_out");
+    expect(saleClosedReason("ended", "not_started")).toBe("not_started");
+    expect(saleClosedReason("ended", "disabled")).toBe("disabled");
+    expect(saleClosedReason("ended", "open")).toBe("ended");
+    expect(saleClosedReason("ended", undefined)).toBe("ended");
   });
 });

@@ -1,5 +1,5 @@
 // 官網白金完成頁（Webflow /platinum/thanks?order=<order_token>，容器 #od-platinum-thanks）。SPEC #27 C-1-4、C-1-5、C-4。
-// T2 確認中（每 3 秒、最多 60 秒）→ T1 付款完成（點數 8 折加購 60 分鐘倒數＋下載 App）／白金正在開通／T3 失敗。
+// T2 確認中（每 3 秒、最多 60 秒）→ T1 付款完成（點數 8 折加購 10 分鐘倒數＋下載 App）／白金正在開通／T3 失敗。
 // 3D 驗證後 91APP 一律導回本頁 ?order=<token>；點數加購單的 token 也會回到這裡 → 先查白金單、404 再查加購單。
 import { pollUntil } from "./lib/poll.js";
 import { createApi } from "./lib/api.js";
@@ -41,6 +41,7 @@ export function deferredLine(res) {
 }
 
 // ---- 點數加購 ----
+// 倒數起點由後端決定（v1.3：完成頁第一次拿到 paid 起算 10 分鐘）。
 // 剩餘秒數 = (expires_at − server_now) − 取得回應後經過的時間。用伺服器時間，重新整理不會重來、不怕手機時鐘不準。
 export function offerSecondsLeft(offer, elapsedMs) {
   if (!offer || !offer.expires_at || !offer.server_now) return 0;
@@ -118,6 +119,17 @@ export function renderNextSteps({ phoneMasked, device, cfg }) {
 </section>`;
 }
 
+// v1.3 2-3：點數用途（扣點數字照 App 現行：探索區愛心 150、重啟聊天室 49；App 改價這裡要跟著改）
+export const POINT_USES = [
+  "探索區看到心動的人，送愛心主動認識（每顆 150 點）",
+  "聊天室過期了還想再聊，重新開啟（每次 49 點）",
+  "見面邀約要改時間或取消的時候",
+];
+export function renderPointUses() {
+  return `<p class="odp-uses-title">橘子點數可以用在</p>
+  <ul class="odp-uses">${POINT_USES.map((t) => `<li>${e(t)}</li>`).join("")}</ul>`;
+}
+
 // 加購區外框；內容由 renderOfferBody 依狀態更新（卡片 iframe 在 #odp-offer-card，只 render 一次）
 export function renderOffer(offer, selectedPoints, secondsLeft) {
   const packs = offer.packs || [];
@@ -126,7 +138,7 @@ export function renderOffer(offer, selectedPoints, secondsLeft) {
 <section id="odp-offer" class="odp-offer">
   <div class="odp-offer-top"><span class="odp-tag">白金會員加購</span><span class="odp-countdown">這個價格還有 <b id="odp-cd">${formatCountdown(secondsLeft)}</b></span></div>
   <h3 class="odp-h3">橘子點數 8 折</h3>
-  <p class="odp-help">只有付款完成後這段時間，用比 App 內便宜的價格加購點數。</p>
+  ${renderPointUses()}
   <div class="odp-packs" role="radiogroup">
     ${packs.map((p) => `<label class="odp-pack${p.points === selectedPoints ? " sel" : ""}"><input type="radio" name="odp-pack" value="${p.points}"${p.points === selectedPoints ? " checked" : ""}>
       <span class="odp-pack-pts">${formatTwd(p.points)} 點</span><span class="odp-pack-price">${priceText(p.price)}</span><span class="odp-pack-list">App 內 ${formatTwd(p.list_price)} 元</span></label>`).join("")}
@@ -174,6 +186,11 @@ export const THANKS_STYLES = `
   .odp-tag { background: #ff6b35; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .82rem; font-weight: 700; }
   .odp-countdown { font-size: .9rem; color: #a13c12; }
   .odp-countdown b { font-variant-numeric: tabular-nums; }
+  .odp-uses-title { margin: 4px 0 4px; font-weight: 700; color: #555; font-size: .92rem; }
+  .odp-uses { list-style: none; padding: 0; margin: 0 0 8px; }
+  .odp-uses li { position: relative; padding-left: 1.6em; margin: 4px 0; color: #555; font-size: .92rem; }
+  .odp-uses li::before { content: ""; position: absolute; left: .3em; top: .35em; width: .45em; height: .8em;
+    border: solid #ff6b35; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
   .odp-packs { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
   .odp-pack { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
     border: 1px solid #ddd; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
