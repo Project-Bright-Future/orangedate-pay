@@ -5,7 +5,7 @@ import { parseCookie } from "./lib/cookie.js";
 import { createApi } from "./lib/api.js";
 import { createCard91 } from "./lib/card91.js";
 import { applyNavOffset } from "./lib/nav-offset.js";
-import { retryAfterSeconds } from "./lib/otp.js";
+import { OTP_COPY, otpCreateResult, otpVerifyError, resendText, renderOtpCells, OTP_STYLES } from "./lib/platinum-otp.js";
 import {
   readConfig, resolveApiBase, PRICE_TWD, priceText, LINE_URL, GENERIC_BUSY,
   formatPhoneInput, normalizePlatinumPhone, formatMaskedPhone, formatTpeYmd, formatTpeMD,
@@ -15,12 +15,7 @@ import {
 
 // ---- 文案（SPEC 逐字）----
 export const COPY = {
-  invalidPhone: "請輸入 09 開頭的 10 位數手機號碼",
-  otpThrottled: "請稍等一下再重新傳送",
-  otpDaily: "今天傳送驗證碼的次數已經用完，明天再試，或加入 LINE @orangedate 請我們協助",
-  otpInvalid: "驗證碼不對，再試一次",
-  otpExpired: "驗證碼已經過期，請重新傳送",
-  otpMaxAttempts: "錯太多次了，請重新傳送驗證碼",
+  ...OTP_COPY,
   busy: GENERIC_BUSY,
   tokenExpired: "驗證已經逾時，請重新驗證手機",
   stateChanged: "你的帳號狀態有變動，請重新驗證手機，我們會照最新的狀態說明。",
@@ -30,25 +25,25 @@ export const COPY = {
   cardLoadFailed: "付款元件載入失敗，請重新整理頁面",
 };
 
-// ---- OTP ----
-// POST otp/create 回應分流。429 的 Retry-After 若讀得到且 ≥ 1 小時 → 今天用完。
-// 🔴 後端 CORS 沒 expose Retry-After，瀏覽器目前讀不到 → 一律顯示「請稍等一下」；也看 body.retry_after 以便後端補。
-export function otpCreateRoute({ httpStatus, body, header }) {
-  body = body || {};
-  if (httpStatus === 200 || httpStatus === 201) return { action: "sent", token: body.token, phoneMasked: formatMaskedPhone(body.phone_masked) };
-  if (httpStatus === 403) return { action: "screen", screen: "k7", reason: "banned" };
-  if (httpStatus === 429) {
-    const secs = retryAfterSeconds((header && header("Retry-After")) || body.retry_after || null);
-    return { action: "error", message: secs >= 3600 ? COPY.otpDaily : COPY.otpThrottled, reason: "throttled" };
-  }
-  if (httpStatus === 400 && body.phone_number) return { action: "error", message: COPY.invalidPhone, reason: "invalid_phone" };
-  return { action: "error", message: COPY.busy, reason: "service_error" };
+// ---- OTP ----（共用 lib/platinum-otp.js；結帳頁把 403 換成 K7）
+export { resendText, renderOtpCells };
+export function otpCreateRoute(res) {
+  const r = otpCreateResult(res);
+  return r.action === "unavailable" ? { action: "screen", screen: "k7", reason: r.reason } : r;
+}
+
+// otp/verify 沒帶 sale_state（舊後端）→ 用 sale_open 推：false 當 ended
+export function saleStateFrom(body) {
+  const s = body && body.sale_state;
+  if (["open", "sold_out", "ended", "not_started", "disabled"].includes(s)) return s;
+  return body && body.sale_open === false ? "ended" : "open";
 }
 
 // POST otp/verify 回應分流。banned 由 403 phone_unavailable 表示（verify 不回 user_state=banned）。
 export function otpVerifyRoute({ httpStatus, body }) {
   body = body || {};
   if (httpStatus === 200 && body.checkout_token) {
+    const saleState = saleStateFrom(body);
     return {
       action: "verified",
       verify: {
@@ -56,7 +51,8 @@ export function otpVerifyRoute({ httpStatus, body }) {
         expiresIn: body.expires_in,
         phoneMasked: formatMaskedPhone(body.phone_masked),
         userState: body.user_state,
-        saleOpen: body.sale_open !== false,
+        saleOpen: body.sale_open !== false && saleState === "open",
+        saleState,
         reregisterEnabled: !!body.reregister_enabled,
         membership: body.membership || null,
         deferral: body.deferral || null,
@@ -64,13 +60,8 @@ export function otpVerifyRoute({ httpStatus, body }) {
       },
     };
   }
-  if (httpStatus === 403) return { action: "screen", screen: "k7", reason: "banned" };
-  switch (body.code) {
-    case "otp_invalid": return { action: "error", message: COPY.otpInvalid, reason: "otp_invalid", resend: false };
-    case "otp_expired": return { action: "error", message: COPY.otpExpired, reason: "otp_expired", resend: true };
-    case "otp_max_attempts": return { action: "error", message: COPY.otpMaxAttempts, reason: "otp_max_attempts", resend: true };
-    default: return { action: "error", message: COPY.busy, reason: "service_error", resend: false };
-  }
+  const r = otpVerifyError({ httpStatus, body });
+  return r.action === "unavailable" ? { action: "screen", screen: "k7", reason: r.reason } : r;
 }
 
 // ---- 號碼狀態 → 畫面（C-1-3）----
@@ -95,11 +86,18 @@ export function screenFor(verify) {
   }
 }
 
-// 檔期外（sale_open=false）：不能買的狀態（K5／K6b／K7）照樣顯示原畫面，其餘顯示檔期結束。
+// 檔期外或額滿：不能買的狀態（K5／K6b／K7）照樣顯示原畫面，其餘顯示額滿（sold_out）或檔期結束（ended）。
 export function screenAfterVerify(verify) {
   const s = screenFor(verify);
   if (["k5", "k6b", "k7", "error"].includes(s)) return s;
+  if (verify.saleState === "sold_out") return "sold_out";
   return verify.saleOpen ? s : "ended";
+}
+
+// platinum_sale_closed_viewed 的 reason：額滿畫面 → sold_out；結束畫面 → 後端給的 ended／not_started／disabled，沒有就 ended
+export function saleClosedReason(screen, reason) {
+  if (screen === "sold_out") return "sold_out";
+  return ["ended", "not_started", "disabled"].includes(reason) ? reason : "ended";
 }
 
 // 建單要帶的 acknowledged（後端 _check_state）
@@ -209,6 +207,11 @@ export function stateView(verify, screen, now = new Date()) {
       return { ...base, title: "這次的官網方案已經結束",
         lines: ["想了解白金，可以在 App 的會員方案查看。"],
         buttons: [{ id: "app", text: "打開 App", primary: true }, { id: "landing", text: "回到白金方案介紹" }] };
+    case "sold_out":
+      // v1.3 1-4：版面同檔期結束
+      return { ...base, title: "300 個名額已經額滿",
+        lines: ["2026年白金方案限額 300 位，名額已經滿了，謝謝你的支持。想了解白金，可以在 App 的會員方案查看。"],
+        buttons: [{ id: "app", text: "打開 App", primary: true }, { id: "landing", text: "回到白金方案介紹" }] };
     default:
       return { ...base, title: "", lines: [COPY.busy], buttons: [{ id: "change_phone", text: "重新驗證手機", primary: true }] };
   }
@@ -285,7 +288,9 @@ export function orderRoute({ httpStatus, body }) {
     case "phone_unavailable":
       return { action: "screen", screen: "k7" };
     case "sale_closed":
-      return { action: "screen", screen: "ended" };
+      return body.reason === "sold_out"
+        ? { action: "screen", screen: "sold_out", reason: "sold_out" }
+        : { action: "screen", screen: "ended", reason: body.reason || "ended" };
     case "order_pending":
       return body.order_token ? { action: "pending", orderToken: body.order_token } : { action: "error", message: COPY.busy };
     case "payment_declined":
@@ -324,11 +329,6 @@ export function loadVerify(storage, nowMs) {
 }
 
 // ---- render（HTML 字串；動態值一律 escape）----
-export function renderOtpCells(value, activeIndex) {
-  const v = String(value || "");
-  return Array.from({ length: 6 }, (_, i) =>
-    `<span class="odp-cell${i === activeIndex ? " active" : ""}">${e(v[i] || "")}</span>`).join("");
-}
 
 export function renderK1({ terms, refundUrl }) {
   const a = (url, text) => `<a href="${e(url)}" target="_blank" rel="noopener">${text}</a>`;
@@ -339,14 +339,10 @@ export function renderK1({ terms, refundUrl }) {
 <p id="odp-phone-err" class="odp-err" role="alert"></p>
 <label class="odp-check"><input type="checkbox" id="odp-c1"> <span>我已閱讀並同意${a(terms.tos.content_url, "使用條款")}與${a(terms.privacy.content_url, "隱私權政策")}</span></label>
 <label class="odp-check"><input type="checkbox" id="odp-c2"> <span>我同意數位服務在付款後開始提供，不適用七日解除權；退費依${a(refundUrl, "退費說明")}辦理</span></label>
-<p class="odp-help">橘時相遇限 35 歲以上的單身者使用，未滿 35 歲無法註冊。</p>
+<p class="odp-help">橘時相遇限 35 歲以上的單身者使用，未滿 35 歲無法註冊。我們不保證配對、聊天或見面，交友要看雙方的意願。</p>
 <p class="odp-help">這支號碼如果曾經刪除帳號，或已經在 App 裡買了方案，我們會在付款前先告訴你。</p>
 <button type="button" id="odp-send" class="odp-btn" disabled>傳送驗證碼</button>
 <p id="odp-err1" class="odp-err" role="alert"></p>`;
-}
-
-export function resendText(left) {
-  return left > 0 ? `重新傳送（${left} 秒）` : "重新傳送";
 }
 
 export function renderK2(phoneMasked) {
@@ -429,12 +425,7 @@ export const CHECKOUT_STYLES = `
   .odp-check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; cursor: pointer; }
   .odp-check input { margin-top: 6px; flex: none; width: 18px; height: 18px; }
   .odp-check a { color: #ff6b35; }
-  .odp-otp-wrap { position: relative; margin: 8px 0; }
-  .odp-cells { display: flex; gap: 8px; }
-  .odp-cell { flex: 1 1 0; height: 52px; display: flex; align-items: center; justify-content: center;
-    border: 1px solid #ddd; border-radius: 8px; background: #fff; font-size: 1.4rem; font-weight: 700; }
-  .odp-cell.active { border-color: #ff6b35; box-shadow: 0 0 0 2px rgba(255,107,53,.2); }
-  .odp-otp-wrap input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; font-size: 16px; }
+${OTP_STYLES}
   .odp-timeline { margin: 16px 0; }
   .odp-tl-bar { display: flex; border-radius: 8px; overflow: hidden; font-size: .9rem; font-weight: 700; text-align: center; }
   .odp-tl-bar span { padding: 8px 6px; }
@@ -640,13 +631,16 @@ ${lineHelp("checkout")}`;
   }
 
   // ---- K4–K7／檔期結束 ----
-  function showState(screen) {
+  // reason：sale_closed 時 orders/ 回的 reason；沒給就用 verify 的 sale_state
+  function showState(screen, reason) {
     st.screen = screen;
     const view = stateView(st.verify || {}, screen);
     const box = sec("state");
     box.innerHTML = renderStateScreen(view);
     box.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => onStateAction(b.getAttribute("data-act"))));
-    if (screen !== "ended" && screen !== "error") track("platinum_state_screen_viewed", { screen });
+    if (screen === "ended" || screen === "sold_out") {
+      track("platinum_sale_closed_viewed", { page: "checkout", reason: saleClosedReason(screen, reason || (st.verify && st.verify.saleState)) });
+    } else if (screen !== "error") track("platinum_state_screen_viewed", { screen });
     show("state");
   }
   function planProps() {
@@ -747,7 +741,7 @@ ${lineHelp("checkout")}`;
         case "thanks": window.location.href = thanksUrl(r.orderToken); return;
         case "redirect": window.location.href = r.url; return;
         case "back_k1": restore(); backToK1(r.message); return;
-        case "screen": restore(); showState(r.screen); return;
+        case "screen": restore(); showState(r.screen, r.reason); return;
         case "reshow_state": restore(); showState(screenFor(st.verify)); return;
         case "pending": restore(); sec("msg").innerHTML = renderPending(thanksUrl(r.orderToken)); show("msg"); return;
         case "declined":

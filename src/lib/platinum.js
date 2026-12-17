@@ -11,6 +11,7 @@ export const DEFAULT_CONFIG = {
   checkoutPath: "/platinum/checkout",
   landingPath: "/platinum",
   refundPath: "/platinum/refund",
+  refundRequestPath: "/platinum/refund-request",
   // 🔴 OneLink 預設值是照 -sms 那條的命名推的；上線前要在 Webflow 設定物件裡填實際網址
   onelink: "https://orangedate.onelink.me/6fot/official-website-platinum",
   onelinkQr: "https://orangedate.onelink.me/6fot/official-website-platinum-qr",
@@ -86,6 +87,20 @@ export function formatTpeYmd(v) {
 export function formatTpeMD(v) {
   const d = toDate(v);
   return d ? TPE_MD.format(d) : "";
+}
+
+// YYYY/MM/DD HH:mm（24 小時制；退費期限用）
+const TPE_HM = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export function formatTpeYmdHm(v) {
+  const d = toDate(v);
+  return d ? `${formatTpeYmd(d)} ${TPE_HM.format(d)}` : "";
+}
+// 台灣日曆日相差幾天（from 當天＝0）；任一壞值 → null
+export function tpeDaysBetween(from, to) {
+  const a = toDate(from); const b = toDate(to);
+  if (!a || !b) return null;
+  const day = (d) => Date.parse(`${TPE_YMD.format(d)}T00:00:00Z`);
+  return Math.round((day(b) - day(a)) / 86400000);
 }
 
 // 倒數：秒 → mm:ss（最多 60:00；負數當 0）

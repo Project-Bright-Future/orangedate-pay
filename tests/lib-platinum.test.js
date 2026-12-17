@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  readConfig, resolveApiBase, priceText, phoneDigits, formatPhoneInput, normalizePlatinumPhone,
+  readConfig, resolveApiBase, formatTpeYmdHm, tpeDaysBetween, priceText, phoneDigits, formatPhoneInput, normalizePlatinumPhone,
   formatMaskedPhone, formatTpeYmd, formatTpeMD, formatCountdown, detectDevice, detectInAppBrowser,
   captureAttribution, ATTR_KEY, fbcFrom, buildAttribution, commonProps, createTracker, purchaseOnce, PIXEL_SENT_PREFIX,
 } from "../src/lib/platinum.js";
@@ -142,5 +142,23 @@ describe("Meta Pixel Purchase 只送一次", () => {
     expect(purchaseOnce(win, s, "PL-1", { value: 2390, currency: "TWD" })).toBe(true);
     expect(purchaseOnce(win, s, "PL-1", { value: 2390, currency: "TWD" })).toBe(false);
     expect(calls).toEqual([["track", "Purchase", { value: 2390, currency: "TWD" }, { eventID: "PL-1" }]]);
+  });
+});
+
+describe("v1.3 日期", () => {
+  const rc = readConfig;
+  it("YYYY/MM/DD HH:mm 台灣時間", () => {
+    expect(formatTpeYmdHm("2026-12-31T15:59:59Z")).toBe("2026/12/31 23:59");
+    expect(formatTpeYmdHm("2026-12-31T16:05:00Z")).toBe("2027/01/01 00:05");
+    expect(formatTpeYmdHm("")).toBe("");
+    expect(formatTpeYmdHm("bad")).toBe("");
+  });
+  it("台灣日曆日差", () => {
+    expect(tpeDaysBetween("2026-12-24T15:59:00Z", "2026-12-24T16:00:00Z")).toBe(1);
+    expect(tpeDaysBetween("2026-12-24T00:00:00Z", "2026-12-24T15:00:00Z")).toBe(0);
+    expect(tpeDaysBetween(null, "2026-12-24T00:00:00Z")).toBe(null);
+  });
+  it("退費申請表路徑預設", () => {
+    expect(rc({}).refundRequestPath).toBe("/platinum/refund-request");
   });
 });
