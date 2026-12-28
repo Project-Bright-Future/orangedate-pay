@@ -114,7 +114,12 @@ export const CANCEL_HELP_URL = {
   store_ios: "https://support.apple.com/zh-tw/118428",
   store_android: "https://support.google.com/googleplay/answer/7018481?hl=zh-Hant",
 };
-// 🟡 設計稿的關閉方法文案讀不到，以下是暫用文字，拿到 CheckoutExisting／CheckoutExistingAndroid 後要逐字換掉
+// 自動續訂還開著（K4／K4b／K4d）：設計稿 v8.2 CheckoutExisting／CheckoutExistingAndroid 逐字
+export const RENEW_NOTICE = {
+  store_ios: "App Store 會照原本的日期繼續扣款，我們沒辦法幫你停。想先停，請到 iPhone 的「設定 › 你的名字 › 訂閱」關閉。",
+  store_android: "Google Play 會照原本的日期繼續扣款，我們沒辦法幫你停。想先停，請打開 Google Play，點右上角的頭像，到「付款和訂閱 › 訂閱」，選橘時相遇後取消。",
+};
+// 試用中（K4f）的關閉方法：設計稿沒畫這個畫面，SPEC C-1-3 只寫「＋商店關閉方法」
 export const CANCEL_STEPS = {
   store_ios: "關閉方法：打開 iPhone 的「設定」→ 點最上面你的名字 →「訂閱」→「橘時相遇」→「取消訂閱」。",
   store_android: "關閉方法：打開 Google Play → 點右上角的頭像 →「付款和訂閱」→「訂閱」→「橘時相遇」→「取消訂閱」。",
@@ -170,7 +175,7 @@ export function stateView(verify, screen, now = new Date()) {
         steps: CANCEL_STEPS[store], helpUrl: CANCEL_HELP_URL[store],
       };
     } else if (store && m.will_renew) {
-      view.renew = { text: "自動續訂還開著。", steps: CANCEL_STEPS[store], helpUrl: CANCEL_HELP_URL[store] };
+      view.renew = { text: "自動續訂還開著。", steps: RENEW_NOTICE[store], helpUrl: CANCEL_HELP_URL[store] };
     } else if (store) {
       view.renew = { text: "自動續訂已經關閉，原本到期後不會再扣款。" };
     }

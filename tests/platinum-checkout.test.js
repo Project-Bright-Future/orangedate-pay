@@ -97,9 +97,16 @@ describe("K4 系列畫面資料", () => {
     expect(v.timeline.segments.map((s) => s.label)).toEqual(["白金 30 天", "尊榮 12 天"]);
     expect(v.planRows).toEqual([["目前方案", "尊榮・App Store 訂閱"], ["原本到期日", "2027/01/05"]]);
     expect(v.renew.text).toBe("自動續訂還開著。");
+    expect(v.renew.steps).toBe("App Store 會照原本的日期繼續扣款，我們沒辦法幫你停。想先停，請到 iPhone 的「設定 › 你的名字 › 訂閱」關閉。");
     expect(v.renew.helpUrl).toBe(CANCEL_HELP_URL.store_ios);
     expect(v.smallPrint).toBe("實際日期以付款完成的時間計算");
     expect(v.buttons.map((b) => b.text)).toEqual(["我知道了，繼續付款", "先不用，繼續用尊榮"]);
+  });
+  it("K4b Google Play；will_renew=true → 設計稿逐字，畫面看得到", () => {
+    const v = stateView({ ...premiumIos, membership: { ...premiumIos.membership, source: "store_android" } }, "k4b", NOW);
+    const text = "Google Play 會照原本的日期繼續扣款，我們沒辦法幫你停。想先停，請打開 Google Play，點右上角的頭像，到「付款和訂閱 › 訂閱」，選橘時相遇後取消。";
+    expect(v.renew).toEqual({ text: "自動續訂還開著。", steps: text, helpUrl: CANCEL_HELP_URL.store_android });
+    expect(renderStateScreen(v)).toContain(text);
   });
   it("K4b Google Play；will_renew=false → 已關閉一行", () => {
     const v = stateView({ ...premiumIos, membership: { ...premiumIos.membership, source: "store_android", will_renew: false } }, "k4b", NOW);
@@ -124,6 +131,7 @@ describe("K4 系列畫面資料", () => {
     expect(v.title).toBe("你正在免費試用尊榮");
     expect(v.lines[0]).toBe("白金會從付款這天開始，試用還沒用完的 12 天會接在白金結束之後。");
     expect(v.renew.text).toBe("試用結束時，App Store會自動扣第一期的費用。不想續用，請在試用結束前取消。");
+    expect(v.renew.steps).toContain("關閉方法"); // 試用畫面不寫「照原本的日期繼續扣款」，扣款說明在上一句
   });
   it("K4e／K5／K6／K6b／K7／檔期結束", () => {
     expect(stateView({ projected: { platinum_end_at: "2027-02-22T04:00:00Z" } }, "k4e", NOW).lines[0])
